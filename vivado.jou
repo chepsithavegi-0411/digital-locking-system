@@ -1,0 +1,14 @@
+#-----------------------------------------------------------
+# Vivado v2018.3 (64-bit)
+# SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
+# IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
+# Start of session at: Wed Feb 25 15:16:07 2026
+# Process ID: 5508
+# Current directory: C:/Users/chepsitha vegi/UART_digital locking system
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent28340 C:\Users\chepsitha vegi\UART_digital locking system\UART_digital locking system.xpr
+# Log file: C:/Users/chepsitha vegi/UART_digital locking system/vivado.log
+# Journal file: C:/Users/chepsitha vegi/UART_digital locking system\vivado.jou
+#-----------------------------------------------------------
+start_gui
+open_project {C:/Users/chepsitha vegi/UART_digital locking system/UART_digital locking system.xpr}
+uupdate_compile_order -fileset sources_1
