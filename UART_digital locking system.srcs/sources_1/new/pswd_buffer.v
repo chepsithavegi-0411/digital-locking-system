@@ -1,57 +1,40 @@
-`timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 23.02.2026 10:54:02
-// Design Name: 
-// Module Name: pswd_buffer
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
-
-
 module pswd_buffer(
-input valid ,clk,rst, clear,
-input [7:0]data_out,
-output reg [31:0]password,
-output reg done
-    );
-    reg [1:0]index;
-    always @(posedge clk)
-begin
-    if (rst) begin
-        password <= 0;
-        index    <= 0;
-        done     <= 1'b0;
-    end
+    input clk,
+    input reset,
+    input rx_done,
+    input [7:0] data_out,
+    input clr,
+    output reg [31:0] password,
+    output reg done
+);
 
-    else if (clear) begin
-        password <= 0;
-        index    <= 0;
-        done     <= 1'b0;
-    end
+reg [1:0] index; 
 
-    else begin
-        done <= 1'b0;   
+always @(posedge clk or posedge reset) begin
+    if (reset) begin
+        password <= 0;
+        index <= 0;
+        done <= 0;
+    end 
+    else if (clr) begin
+        password <= 0;
+        index <= 0;
+        done <= 0;
+    end 
+    else if (rx_done) begin
+        password <= {password[23:0], data_out};  // concatinating 3 digits with last digit
         
-            if (index == 3)
-                done <= 1'b1;
-                
-        if (valid) begin
-            password <= {password[23:0], data_out};
+        if (index == 2'd3) begin
+            done <= 1;     // 4th byte received
+            index <= 0;    // reset for next cycle
+        end 
+        else begin
             index <= index + 1;
-
+            done <= 0;
         end
+    end 
+    else begin
+        done <= 0;  // IMPORTANT: prevent latch/glitch
     end
 end
 

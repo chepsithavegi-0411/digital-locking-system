@@ -1,94 +1,69 @@
-`timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 23.02.2026 10:51:28
-// Design Name: 
-// Module Name: pswd_fsm
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
-
-
 module pswd_fsm(
-input rst,clk,rx_done,
-input [7:0]data_out,
-output reg unlock,wrong,clr
-    );                  
-    parameter [31:0]pass = 32'h01090805; 
-    parameter IDLE = 2'd0, CHECK = 2'd1,OPEN=2'd2,ERROR =2'd3;
-    reg [1:0] state, state_next;
-    
-    always@(posedge clk or posedge rst)
-    begin
-    if(rst)
-    state <= IDLE;
-    else
-    state <= state_next;
+    input clk,
+    input reset,
+    input rx_done,      
+    input buf_done,             
+    output reg clr      );
+
+  wire match;
+    parameter IDLE    = 2'b00,
+              COLLECT = 2'b01,
+              CHECK   = 2'b10,
+              CLEAR   = 2'b11;
+
+    reg [1:0] state, next_state;
+
+
+    always @(posedge clk or posedge reset) begin
+        if (reset)
+            state <= IDLE;
+        else
+            state <= next_state;
     end
-    always @(*)
+
+  
+    always @(*) begin
+        case (state)
+            IDLE: begin
+                if (rx_done)
+                    next_state = COLLECT;
+                else
+                    next_state = IDLE;
+            end
+
+            COLLECT: begin
+                if (buf_done)
+                    next_state = CHECK;
+                else
+                    next_state = COLLECT;
+            end
+            
+            CHECK:
 begin
-    case(state)
-
-    IDLE:
-        if(rx_done)
-            state_next = CHECK;
-        else
-         state_next = IDLE;
-
-    CHECK:
-        if(data_out == pass)
-           state_next = OPEN;
-        else
-            state_next = ERROR;
-
-    OPEN:
-       state_next = IDLE;
-
-    ERROR:
-        state_next = IDLE;
-
-    default:
-        state_next = IDLE;
-
-    endcase
+    if(match)
+        next_state = CLEAR;
+    else
+        next_state = CLEAR;
 end
 
-always@(posedge clk or posedge rst)
-begin 
-if(rst)
-begin
-clr <= 0;
-wrong <= 0;
-unlock <= 0;
-end
-else 
-begin
-clr <= 0;
-wrong <= 0;
-unlock <= 0;
-case(state)
-CHECK:
-clr <= 1;
-ERROR:
-wrong <= 1;
-OPEN:
-unlock <= 1;
+            CLEAR: begin
+                next_state = IDLE;
+            end
 
-endcase
-end
+            default: next_state = IDLE;
+        endcase
+    end
 
-end
- 
     
+    always @(posedge clk or posedge reset) begin
+        if (reset)
+            clr <= 0;
+        else begin
+            case (state)
+                CLEAR: clr <= 1;  
+                default: clr <= 0;
+            endcase
+        end
+    end
+
 endmodule

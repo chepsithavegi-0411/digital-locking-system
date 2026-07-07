@@ -20,57 +20,52 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module top_uart(
+module top_uart #(parameter CLKS_PER_BIT = 10415)(
     input  clk,
     input  rst,
     input  serial_in,    
     output wire unlock   
 );
-    wire [7:0]   rx;
+    wire [7:0]rx_data;
     wire         valid;
-    wire [31:0]  pass;
+    wire [31:0]  password;
     wire         buf_done;
     wire         match;
-    wire         mismatch;
-    wire         clr_buf;
-
-    
-    uart_rx #(.CLKS_PER_BIT(10415)) uart_inst (
+    wire         clr;
+    uart_rx #(.CLKS_PER_BIT(CLKS_PER_BIT)) uart_inst (
         .clk(clk),
         .rst(rst),
         .rx(serial_in),
-        .data_out(rx),
+        .data_out(rx_data),
         .valid (valid)
     );
     pswd_buffer buf_inst (
         .clk(clk),
-        .rst(rst),
-        .valid (valid),
-        .data_out(rx),
-        .password(pass),
-        .done(buf_done),
-        .clear(clr_buf)
+        .reset(rst),
+        .done (buf_done),
+        .data_out(rx_data),
+        .password(password),
+        .rx_done(valid),
+        .clr(clr)
     );
     comparator comp_inst (
-        .clk(clk),
+       .clk(clk),
         .rst(rst),
         .rx_done(buf_done),
-        .data_out(pass),
-        .unlock(match),
-        .wrong(mismatch)
+        .data_out(password),
+        .match(match)
     );
     pswd_fsm fsm_inst (
         .clk(clk),
-        .rst(rst),
-        .wrong(mismatch),
-        .rx_done(buf_done),
-        .unlock(match),
-        .clr(clr_buf)
+        .reset(rst), 
+        .rx_done(valid),
+        .buf_done(buf_done),
+        .clr(clr)
     );
       output_control out_inst (
-        .clk(clk),
-        .reset(rst),
-        .match(match),
-        .unlock(unlock)
+     .clk(clk),
+     .reset(rst),
+    .match(match),
+   .unlock(unlock)
     );
 endmodule
